@@ -45,3 +45,9 @@ export fn hint() i32 {
     if (!ready) return -1;
     return if (g.advice) |h| @intFromEnum(h.first) else -1;
 }
+/// For the portrait layout, give the host exactly three displayed command ids.
+export fn queue() u32 {
+    if (!ready) return 0;
+    const q = g.state.queue;
+    return @as(u32, @intFromEnum(q[0])) | (@as(u32, @intFromEnum(q[1])) << 8) | (@as(u32, @intFromEnum(q[2])) << 16);
+}

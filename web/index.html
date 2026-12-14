@@ -34,10 +34,39 @@ button:active{background:#1b5363}
 #touch{display:grid}#guide{display:block}.row{justify-content:center;margin-top:14px}}
 @media(max-height:530px) and (orientation:landscape){main{width:min(100vw,160dvh);min-width:0;margin:0 auto}
 #touch,.keys,.row,#guide{display:none}}
+#compact,#brief{display:none}
+@media(max-width:620px) and (orientation:portrait){
+  main{width:min(96vw,465px);min-width:0;margin:8px auto}
+  #screen:not(:fullscreen){aspect-ratio:340/303;overflow:hidden}
+  #screen:not(:fullscreen) canvas{width:150.5882353%;max-width:none}
+  #screen[data-help="true"]:not(:fullscreen) #brief{position:absolute;inset:0;display:grid;align-content:center;
+    padding:12px 19px;background:#0b2137;color:#e3f3f6;line-height:1.36;font-size:clamp(12px,3.8vw,16px)}
+  #brief strong{color:#5de6ff;font-size:1.2em}
+  #brief p{margin:6px 0}
+  #compact{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  #compact button{width:44px;height:44px;font-size:19px;padding:0}
+  #queue{display:flex;gap:4px;align-items:center;font-size:13px;color:#8ab3c9}
+  #queue b{display:grid;place-items:center;background:#112c42;border:1px solid #264960;border-radius:4px;
+    color:#b0d7e3;width:32px;height:34px;font-size:18px}
+  #queue b:first-child{border-color:#5de6ff;color:#5de6ff;margin-left:4px}
+  #guide{margin:9px auto 0;font-size:14px;min-height:40px}
+  #touch{margin-top:8px;gap:6px}
+  #touch button{min-height:48px}
+  #full{display:none}
+  .row{margin-top:10px}
+}
 </style></head>
 <body>
 <main>
-<div id="screen"><canvas width="512" height="320" aria-label="ЭХО-3. Стрелки или WASD — ход, пробел — ждать, H — сонар, Z — отмена. Нажмите F1 для правил." tabindex="0"></canvas></div>
+<div id="screen"><canvas width="512" height="320" aria-label="ЭХО-3. Стрелки или WASD — ход, пробел — ждать, H — сонар, Z — отмена. Нажмите F1 для правил." tabindex="0"></canvas>
+<div id="brief"><strong>Как играть</strong>
+<p>Приведи жёлтый аппарат к квадрату, а голубой к ромбу. Оба должны быть у причалов в конце одного хода.</p>
+<p>Эхо повторит команду через три хода. Следующая команда в очереди стоит слева. «Ждать» передаёт паузу.</p>
+<p>Скалы блокируют шаг. Решётка пропускает только свой цвет. Каждый ход тратит заряд.</p>
+<p>Коснись поля, чтобы вернуться.</p></div></div>
+<div id="compact"><button aria-label="Предыдущий сектор" data-action="8">‹</button>
+<span id="number">01 / 12</span><div id="queue">Эхо<b>II</b><b>II</b><b>II</b></div>
+<button aria-label="Следующий сектор" data-action="9">›</button></div>
 <p id="guide">Жёлтый идёт сразу, голубой повторяет команду через три хода. Доставь оба аппарата к причалам своего цвета.</p>
 <div id="touch">
 <button data-action="5">Назад</button><button class="dir" aria-label="Вверх" data-action="1">↑</button><button data-action="6">Сброс</button>
@@ -93,10 +122,14 @@ function error(e){$("#fail").hidden=false;$("#fail").textContent="Ошибка �
     if(event===4)try{localStorage.setItem("echo3.v1",JSON.stringify(Array.from(scores)))}catch{}
     tone(event);paint();
     const state=api.status(), phase=(state>>24)&3, suggestion=api.hint();
+    screenBox.dataset.help=String(Boolean((state>>27)&1));
+    $("#number").textContent=String((state&255)+1).padStart(2,"0")+" / 12";
+    const pending=api.queue();
+    document.querySelectorAll("#queue b").forEach((el,i)=>el.textContent=["II","↑","→","↓","←"][(pending>>(8*i))&255]);
     const call=["Ждать","Вверх","Вправо","Вниз","Влево"];
     for(const b of document.querySelectorAll("[data-action]")) b.classList.toggle("advised",Number(b.dataset.action)===suggestion);
     const msg="Сектор "+((state&255)+1)+". Ход "+((state>>8)&255)+". Заряд "+((state>>16)&255)+". ";
-    const note=(state>>27)&1?"Коснись экрана, чтобы закрыть правила.":phase===1?"Стыковка! Нажми на поле для продолжения.":phase===2?"Заряд исчерпан. Отмени ход или начни заново.":event===8?(suggestion>=0?"Сонар рекомендует «"+call[suggestion]+"».":"Заряда не хватит. Верни ход."):"";
+    const note=(state>>27)&1?"Коснись экрана, чтобы закрыть правила.":(state>>26)&1?"Все секторы пройдены. Нажми на поле для новой партии.":phase===1?"Стыковка! Нажми на поле для продолжения.":phase===2?"Заряд исчерпан. Отмени ход или начни заново.":event===8?(suggestion>=0?"Сонар рекомендует «"+call[suggestion]+"».":"Заряда не хватит. Верни ход."):(state&255)===0&&((state>>8)&255)===6?"Если жёлтый на месте, попробуй ждать.":"";
     $("#announce").textContent=msg+note;$("#guide").textContent=msg+note;
   }
   window.addEventListener("keydown",e=>{
@@ -106,6 +139,7 @@ function error(e){$("#fail").hidden=false;$("#fail").textContent="Ошибка �
   });
   function hit(e){const b=canvas.getBoundingClientRect();return api.hit(Math.floor(512*(e.clientX-b.left)/b.width),Math.floor(320*(e.clientY-b.top)/b.height))}
   canvas.onclick=e=>doAction(hit(e));
+  $("#brief").onclick=()=>doAction(10);
   canvas.onpointermove=e=>canvas.style.cursor=hit(e)>=0?"pointer":"default";
   for(const b of document.querySelectorAll("[data-action]")) b.onclick=()=>{doAction(+b.dataset.action);b.blur()};
   paint();
