@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - name: Install pinned tools
         run: |
-          python -m pip install ziglang==0.13.0 unicorn==2.1.4 pyelftools==0.33 playwright==1.56.0
+          python -m pip install ziglang==0.13.0 unicorn==2.1.4 pyelftools==0.33 playwright==1.62.0
           python -m playwright install --with-deps chromium
           sudo apt-get install -y libsdl2-2.0-0
       - name: Verify the rules and build all targets
