@@ -81,3 +81,19 @@ python3 interpreter.py acc copy.bin copy.json 1024 1034
 ~~~
 
 Дамп JSON представляет собой список пар address и value. Значения 23, −17, 5 копируются из 1024…1026 в 1032…1034. Перед каждой командой read программа восстанавливает базу в AC.
+
+[Векторы acc](examples/acc) содержат пять чисел по адресам 1024…1028. После sgn и store там же находятся их знаки. Для v1 последовательность −7, 0, 5, −12, 8 превращается в −1, 0, 1, −1, 1.
+
+## Повторение векторных экспериментов
+
+~~~sh
+python3 assembler.py reg examples/reg/v1.asm reg.bin
+python3 interpreter.py reg reg.bin reg.xml 1024 1039
+python3 assembler.py stack examples/stack/v1.json stack.bin
+python3 interpreter.py stack stack.bin stack.csv 192 199
+python3 assembler.py acc examples/acc/v1.csv acc.bin
+python3 interpreter.py acc acc.bin acc.json 1024 1028
+python3 -m unittest discover -v
+~~~
+
+Замените v1 на v2 или v3 для других входных данных. Проверочные файлы spec показывают кодировку отдельных команд. Для выполнения выбирайте copy, abs, pow, sgn или векторные программы. В комплекте нет искусственных команд ввода данных. Начальные значения записываются инструкциями соответствующей УВМ.

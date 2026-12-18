@@ -41,3 +41,16 @@ class Accumulator(unittest.TestCase):
         from codec import assemble
         raw = b"".join(assemble(acc, parse(acc, (HERE/"sgn.csv").read_text())))
         self.assertEqual(execute(acc, raw)[740], -1)
+
+    def test_vectors(self):
+        from codec import assemble
+        from interpreter import execute, dump
+        from generate_acc import VECTORS, generate
+        for i, vector in enumerate(VECTORS, 1):
+            source = (HERE / f"v{i}.csv").read_text()
+            self.assertEqual(source, generate(vector))
+            raw = b"".join(assemble(acc, parse(acc, source)))
+            mem = execute(acc, raw)
+            expected = [-1 if n < 0 else 1 if n > 0 else 0 for n in vector]
+            self.assertEqual([mem[a] for a in range(1024,1029)], expected)
+            self.assertEqual(dump(acc, mem, 1024, 1028), (HERE/f"v{i}.json").read_text())
