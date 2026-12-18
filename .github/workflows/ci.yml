@@ -1,0 +1,50 @@
+name: Echo-3 checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned tools
+        run: |
+          python -m pip install ziglang==0.13.0 unicorn==2.1.4 pyelftools==0.33 playwright==1.62.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y libsdl2-2.0-0
+      - name: Verify the rules and build all targets
+        run: |
+          python -m ziglang fmt --check build.zig src tools
+          python -m ziglang build test --summary all
+          python tools/oracle.py
+          python -m ziglang build -j2
+      - name: Replay all targets available on Linux
+        run: |
+          zig-out/bin/echo-linux64 --check | grep 'hash=2e16b679'
+          SDL_VIDEODRIVER=dummy zig-out/bin/echo-linux64 --smoke
+          python tools/verify_i386.py
+          node tools/verify_web.mjs
+          python tools/browser_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: echo-3
+          path: zig-out/
+  windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: echo-3
+      - name: Open a real Win32 window, draw and exit
+        shell: pwsh
+        run: |
+          $process = Start-Process -FilePath '.\bin\echo-3.exe' -ArgumentList '--smoke' -PassThru
+          if (-not $process.WaitForExit(30000)) { throw "Window test timed out" }
+          if ($process.ExitCode -ne 0) { throw "Win32 smoke test failed" }

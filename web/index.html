@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070f1c">
+<title>ЭХО-3 · Подлёдная связь</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#060e1a}
+body{margin:0;min-height:100vh;min-height:100dvh;color:#c4dbe8;display:grid;place-items:center;
+background:radial-gradient(ellipse at 50% 30%,#103346 0,transparent 65%),#060e1a;
+font:14px/1.45 system-ui,sans-serif}
+main{width:min(1024px,96vw,calc((100dvh - 130px)*1.6));min-width:min(96vw,480px);margin:18px auto}
+#screen{position:relative;box-shadow:0 12px 50px #010811aa;outline:1px solid #26465a}
+canvas{width:100%;height:auto;display:block;image-rendering:pixelated;touch-action:manipulation;user-select:none;outline-offset:3px}
+#screen:fullscreen{display:grid;place-items:center;background:#050c17}
+#screen:fullscreen canvas{width:min(100vw,160vh);max-height:100vh}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px}
+.keys{font-size:13px;color:#a6c4d6;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+kbd{font:600 12px ui-monospace,monospace;color:#e3f6ff;background:#152738;border:1px solid #365064;border-radius:4px;padding:3px 6px;margin-right:4px}
+button{color:#c3e4ed;background:#112537;border:1px solid #315065;cursor:pointer;font:inherit;border-radius:6px;padding:6px 12px;touch-action:manipulation}
+button:hover,button:focus-visible{border-color:#54c9de;color:white}
+button:active{background:#1b5363}
+#sound[aria-pressed=true]{color:#64e9c2}
+#touch{display:none;margin:17px auto 0;grid-template-columns:repeat(3,1fr);gap:8px;max-width:480px}
+#touch button{min-height:54px;font-size:15px;font-weight:600}
+#touch button.dir{font-size:25px;line-height:1;color:#e6f4fb}
+#touch button.advised{border-color:#ffbf48;color:#ffbf48;background:#363128}
+#touch button[data-action="0"]{color:#ffbf48}
+#touch button[data-action="7"]{color:#60ebb9}
+#announce{position:absolute;left:-10000px}
+#guide{display:none;margin:13px 0 0;text-align:center;color:#c4e7f2;font-size:15px}
+#fail{color:#ffb899;text-align:center}
+@media(max-width:850px),(pointer:coarse){main{width:min(96vw,1024px);margin:12px auto}.keys{display:none}
+#touch{display:grid}#guide{display:block}.row{justify-content:center;margin-top:14px}}
+@media(max-height:530px) and (orientation:landscape){main{width:min(100vw,160dvh);min-width:0;margin:0 auto}
+#touch,.keys,.row,#guide{display:none}}
+#compact,#brief{display:none}
+@media(max-width:620px) and (orientation:portrait){
+  main{width:min(96vw,465px);min-width:0;margin:8px auto}
+  #screen:not(:fullscreen){aspect-ratio:340/303;overflow:hidden}
+  #screen:not(:fullscreen) canvas{width:150.5882353%;max-width:none}
+  #screen[data-help="true"]:not(:fullscreen) #brief{position:absolute;inset:0;display:grid;align-content:center;
+    padding:12px 19px;background:#0b2137;color:#e3f3f6;line-height:1.36;font-size:clamp(12px,3.8vw,16px)}
+  #brief strong{color:#5de6ff;font-size:1.2em}
+  #brief p{margin:6px 0}
+  #compact{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+  #compact button{width:44px;height:44px;font-size:19px;padding:0}
+  #queue{display:flex;gap:4px;align-items:center;font-size:13px;color:#8ab3c9}
+  #queue b{display:grid;place-items:center;background:#112c42;border:1px solid #264960;border-radius:4px;
+    color:#b0d7e3;width:32px;height:34px;font-size:18px}
+  #queue b:first-child{border-color:#5de6ff;color:#5de6ff;margin-left:4px}
+  #guide{margin:9px auto 0;font-size:14px;min-height:40px}
+  #touch{margin-top:8px;gap:6px}
+  #touch button{min-height:48px}
+  #full{display:none}
+  .row{margin-top:10px}
+}
+</style></head>
+<body>
+<main>
+<div id="screen"><canvas width="512" height="320" aria-label="ЭХО-3. Стрелки или WASD — ход, пробел — ждать, H — сонар, Z — отмена. Нажмите F1 для правил." tabindex="0"></canvas>
+<div id="brief"><strong>Как играть</strong>
+<p>Приведи жёлтый аппарат к квадрату, а голубой к ромбу. Оба должны быть у причалов в конце одного хода.</p>
+<p>Эхо повторит команду через три хода. Следующая команда в очереди стоит слева. «Ждать» передаёт паузу.</p>
+<p>Скалы блокируют шаг. Решётка пропускает только свой цвет. Каждый ход тратит заряд.</p>
+<p>Коснись поля, чтобы вернуться.</p></div></div>
+<div id="compact"><button aria-label="Предыдущий сектор" data-action="8">‹</button>
+<span id="number">01 / 12</span><div id="queue">Эхо<b>II</b><b>II</b><b>II</b></div>
+<button aria-label="Следующий сектор" data-action="9">›</button></div>
+<p id="guide">Жёлтый идёт сразу, голубой повторяет команду через три хода. Доставь оба аппарата к причалам своего цвета.</p>
+<div id="touch">
+<button data-action="5">Назад</button><button class="dir" aria-label="Вверх" data-action="1">↑</button><button data-action="6">Сброс</button>
+<button class="dir" aria-label="Влево" data-action="4">←</button><button data-action="0">Ждать</button><button class="dir" aria-label="Вправо" data-action="2">→</button>
+<button data-action="10">Правила</button><button class="dir" aria-label="Вниз" data-action="3">↓</button><button data-action="7">Сонар</button>
+</div>
+<div class="row"><div class="keys"><span><kbd>WASD</kbd> ход</span><span><kbd>Пробел</kbd> ждать</span><span><kbd>Z</kbd> назад</span><span><kbd>H</kbd> сонар</span><span><kbd>R</kbd> сброс</span></div>
+<div><button id="sound" aria-pressed="false">Звук выкл.</button> <button id="full">Во весь экран</button></div></div>
+<p id="fail" role="alert" hidden></p>
+<div id="announce" role="status" aria-live="polite"></div>
+<noscript>Для запуска нужны JavaScript и WebAssembly.</noscript>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), canvas=$("canvas"), screenBox=$("#screen");
+const ctx=canvas.getContext("2d",{alpha:false});
+const keys={Space:0,KeyW:1,ArrowUp:1,KeyD:2,ArrowRight:2,KeyS:3,ArrowDown:3,KeyA:4,ArrowLeft:4,
+KeyZ:5,Backspace:5,KeyR:6,KeyH:7,KeyQ:8,KeyE:9,F1:10,Slash:10,Enter:11,NumpadEnter:11};
+let sound=false,audio;
+function tone(event){
+  if(!sound||!event)return;
+  try {
+    const notes=[[],[330],[98],[220],[392,494,587,784],[185,110],[262,196],[440],[660,990]];
+    (notes[event]||[]).forEach((freq,i)=>{
+      const now=audio.currentTime+i*.095, o=audio.createOscillator(),gain=audio.createGain();
+      o.type="sine";o.frequency.value=freq;gain.gain.setValueAtTime(.055,now);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+.21);
+      o.connect(gain);gain.connect(audio.destination);o.start(now);o.stop(now+.23);
+    });
+  }catch{sound=false}
+}
+$("#sound").onclick=function(){
+  try {audio??=new AudioContext();audio.resume();sound=!sound;tone(8);}
+  catch{this.hidden=true;return}
+  this.textContent=sound?"Звук вкл.":"Звук выкл.";this.setAttribute("aria-pressed",sound);this.blur();
+};
+if(!screenBox.requestFullscreen||!document.fullscreenEnabled) $("#full").hidden=true;
+$("#full").onclick=()=>screenBox.requestFullscreen().catch(()=>{$("#full").hidden=true});
+function error(e){$("#fail").hidden=false;$("#fail").textContent="Ошибка запуска. Открой файл в современном браузере. "+e}
+(async()=>{
+  const data=Uint8Array.from(atob("__ECHO_WASM__"),ch=>ch.charCodeAt(0));
+  const {instance}=await WebAssembly.instantiate(data,{}), api=instance.exports;
+  const scores=new Uint8Array(api.memory.buffer,api.scores(),12);
+  try{const a=JSON.parse(localStorage.getItem("echo3.v1"));if(Array.isArray(a)&&a.length===12)scores.set(a)}catch{}
+  if(!api.start(0))throw Error("start");
+  const frame=new ImageData(new Uint8ClampedArray(api.memory.buffer,api.render(0),512*320*4),512,320);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function paint(){api.render(reduce?0:Math.floor(performance.now()/45));ctx.putImageData(frame,0,0)}
+  function doAction(id){
+    if(id<0||id==null)return;
+    const event=api.send(id);
+    if(event===255){error("VM");return}
+    if(event===4)try{localStorage.setItem("echo3.v1",JSON.stringify(Array.from(scores)))}catch{}
+    tone(event);paint();
+    const state=api.status(), phase=(state>>24)&3, suggestion=api.hint();
+    screenBox.dataset.help=String(Boolean((state>>27)&1));
+    $("#number").textContent=String((state&255)+1).padStart(2,"0")+" / 12";
+    const pending=api.queue();
+    document.querySelectorAll("#queue b").forEach((el,i)=>el.textContent=["II","↑","→","↓","←"][(pending>>(8*i))&255]);
+    const call=["Ждать","Вверх","Вправо","Вниз","Влево"];
+    for(const b of document.querySelectorAll("[data-action]")) b.classList.toggle("advised",Number(b.dataset.action)===suggestion);
+    const msg="Сектор "+((state&255)+1)+". Ход "+((state>>8)&255)+". Заряд "+((state>>16)&255)+". ";
+    const note=(state>>27)&1?"Коснись экрана, чтобы закрыть правила.":(state>>26)&1?"Все секторы пройдены. Нажми на поле для новой партии.":phase===1?"Стыковка! Нажми на поле для продолжения.":phase===2?"Заряд исчерпан. Отмени ход или начни заново.":event===8?(suggestion>=0?"Сонар рекомендует «"+call[suggestion]+"».":"Заряда не хватит. Верни ход."):(state&255)===0&&((state>>8)&255)===6?"Если жёлтый на месте, попробуй ждать.":"";
+    $("#announce").textContent=msg+note;$("#guide").textContent=msg+note;
+  }
+  window.addEventListener("keydown",e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey||!(e.code in keys))return;
+    if(e.target instanceof HTMLButtonElement&&(e.code==="Enter"||e.code==="Space"))return;
+    e.preventDefault();if(!e.repeat) doAction(keys[e.code]);
+  });
+  function hit(e){const b=canvas.getBoundingClientRect();return api.hit(Math.floor(512*(e.clientX-b.left)/b.width),Math.floor(320*(e.clientY-b.top)/b.height))}
+  canvas.onclick=e=>doAction(hit(e));
+  $("#brief").onclick=()=>doAction(10);
+  canvas.onpointermove=e=>canvas.style.cursor=hit(e)>=0?"pointer":"default";
+  for(const b of document.querySelectorAll("[data-action]")) b.onclick=()=>{doAction(+b.dataset.action);b.blur()};
+  paint();
+  if(!reduce)setInterval(()=>{if(!document.hidden)paint()},50);
+})().catch(error);
+</script>
+</body></html>
