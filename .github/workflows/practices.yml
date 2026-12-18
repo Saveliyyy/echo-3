@@ -29,6 +29,8 @@ jobs:
           try {
             if ($bmp.GetPixel(0,0).R -ne 255 -or $bmp.GetPixel(400,240).R -ne 0) { throw 'Wrong pixels' }
           } finally { $bmp.Dispose() }
+      - name: Run the Windows Python entry point
+        run: python -X utf8 practices/check.py
   linux:
     runs-on: ubuntu-24.04
     steps:
@@ -56,3 +58,6 @@ jobs:
           build/venv/bin/python -m pip install playwright==1.62.0
           build/venv/bin/python -m playwright install --with-deps chromium
           build/venv/bin/python browser_test.py
+      - name: Run three UVM variants and compare nine dumps
+        working-directory: practices/05-uvm
+        run: python3 -m unittest discover -v

@@ -12,7 +12,10 @@ build/packed: offsets.c | build
 	$(CC) $(FLAGS) -fpack-struct=1 $< -o $@
 build/gallery: gallery.c miniui.c winter.c miniui.h winter.h | build
 	$(CC) $(FLAGS) $(SDL_CFLAGS) gallery.c miniui.c winter.c -o $@ $(SDL_LIBS)
-check: all
+build/check_ui: check_ui.c miniui.c miniui.h | build
+	$(CC) $(FLAGS) $(SDL_CFLAGS) check_ui.c miniui.c -o $@ $(SDL_LIBS)
+check: all build/check_ui
+	build/check_ui
 	SDL_VIDEODRIVER=dummy build/gallery --smoke
 	python3 check.py
 analyze:
