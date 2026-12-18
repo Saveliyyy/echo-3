@@ -43,6 +43,9 @@ class CPU:
             self.acc = mem[self.acc+b]
         elif op.name == "store":
             mem[b] = self.acc
+        elif op.name == "sgn":
+            value = mem[b]
+            self.acc = (value > 0) - (value < 0)
         else:
             raise ValueError(op.name)
 

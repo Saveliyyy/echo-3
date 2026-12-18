@@ -35,3 +35,9 @@ class Accumulator(unittest.TestCase):
         data = json.loads(dump(acc, memory, 1024, 1034))
         self.assertEqual([c["address"] for c in data], list(range(1024, 1035)))
         self.assertEqual([c["value"] for c in data], [23,-17,5] + [0]*5 + [23,-17,5])
+
+    def test_sign(self):
+        from interpreter import execute
+        from codec import assemble
+        raw = b"".join(assemble(acc, parse(acc, (HERE/"sgn.csv").read_text())))
+        self.assertEqual(execute(acc, raw)[740], -1)
