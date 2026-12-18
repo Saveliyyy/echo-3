@@ -2,6 +2,7 @@
 import csv
 import io
 from isa import instruction
+from codec import Layout
 
 SPEC = {"ldi": (143, 1), "read": (227, 1), "store": (251, 1), "sgn": (48, 1)}
 
@@ -18,3 +19,12 @@ def parse(source):
             yield instruction(SPEC, name.lower(), [int(number, 10)])
     except (csv.Error, ValueError) as exc:
         raise ValueError(f"CSV line {reader.line_num}: {exc}") from exc
+
+
+OP_MASK = 0xff
+LAYOUT = {
+    "ldi": Layout(5, (8, 31), signed=1),
+    "read": Layout(3, (8, 11)),
+    "store": Layout(5, (8, 31)),
+    "sgn": Layout(5, (8, 31)),
+}
