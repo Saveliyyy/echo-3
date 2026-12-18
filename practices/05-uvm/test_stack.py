@@ -43,3 +43,17 @@ class Stack(unittest.TestCase):
         self.assertEqual(execute(stack, raw)[200], 81)
         with self.assertRaisesRegex(ValueError, "pow requires"):
             execute(stack, bytes.fromhex("3d2d0200"))
+
+    def test_vectors(self):
+        from codec import assemble
+        from interpreter import execute, dump
+        from generate_stack import VECTORS, generate
+        for i, vector in enumerate(VECTORS, 1):
+            source = (HERE / f"v{i}.json").read_text()
+            self.assertEqual(source, generate(vector))
+            raw = b"".join(assemble(stack, parse(stack, source)))
+            self.assertLess(len(raw), 192)
+            mem = execute(stack, raw)
+            self.assertEqual([mem[a] for a in range(192,200)], [x**153 for x in vector])
+            self.assertEqual(mem[240], 153)
+            self.assertEqual(dump(stack, mem, 192, 199), (HERE/f"v{i}.csv").read_text())
