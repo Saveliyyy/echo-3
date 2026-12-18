@@ -1,0 +1,5 @@
+(define v (array 1 2 3 4 5 6))
+(put v 5 8)
+(define even (lambda (x) (= (% x 2) 0)))
+(define square (lambda (x) (* x x)))
+(map square (filter even v))
