@@ -1,5 +1,6 @@
 """Variant 1. Register machine with a textual assembler."""
 import re
+from xml.etree import ElementTree as ET
 from isa import instruction
 from codec import Layout
 
@@ -37,3 +38,27 @@ LAYOUT = {
     "store": Layout(6, (6, 15, 7, 7)),
     "abs": Layout(6, (6, 7, 7)),
 }
+
+
+class CPU:
+    def __init__(self):
+        self.r = [0]*128
+
+    def step(self, op, mem):
+        b, c, *rest = op.values
+        if op.name == "ldi":
+            self.r[b] = c
+        elif op.name == "read":
+            self.r[b] = mem[self.r[c]]
+        elif op.name == "store":
+            mem[b+self.r[c]] = self.r[rest[0]]
+        else:
+            raise ValueError(op.name)
+
+
+def serialize(rows):
+    root = ET.Element("memory")
+    for addr, value in rows:
+        ET.SubElement(root, "cell", address=str(addr), value=str(value))
+    ET.indent(root)
+    return ET.tostring(root, encoding="unicode") + "\n"

@@ -24,3 +24,14 @@ class Register(unittest.TestCase):
         self.assertEqual([decode(reg, raw, i)[0] for i in range(0, 24, 6)], self.code)
         with self.assertRaises(ValueError):
             assemble(reg, parse(reg, "store 32768, r1, r2"))
+
+    def test_copy(self):
+        from interpreter import execute, dump
+        from codec import assemble
+        from xml.etree import ElementTree as ET
+        binary = b"".join(assemble(reg, parse(reg, (HERE/"copy.asm").read_text())))
+        memory = execute(reg, binary)
+        cells = ET.fromstring(dump(reg, memory, 1024, 1034))
+        values = {int(c.get("address")): int(c.get("value")) for c in cells}
+        self.assertEqual(list(values.values()), [21,34,55] + [0]*5 + [21,34,55])
+        self.assertEqual(memory[0], binary[0])
