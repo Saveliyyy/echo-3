@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Две суммы · Практика 04</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f1e9;color:#142d37;font:17px/1.5 system-ui,sans-serif}
+main{width:min(920px,92%);margin:7vh auto}header,section{display:flex;align-items:center;justify-content:space-between;gap:24px}
+header{border-bottom:2px solid;padding-bottom:12px;font:700 14px monospace;letter-spacing:1px}
+h1{font-size:clamp(38px,7vw,72px);line-height:1;margin:40px 0 32px;letter-spacing:-.05em}
+section{padding:32px;background:#fff;margin-bottom:16px;border-radius:16px}
+section:last-of-type{background:#123d46;color:white}h2{font-size:24px;margin:0}p{margin:8px 0 22px;max-width:470px}
+input,button{font:inherit;font-weight:650;border-radius:8px;padding:11px 16px}
+input{width:128px;border:1px solid #718289;margin-left:10px}
+button{color:#102f35;background:#83e5bb;border:0;cursor:pointer}button:disabled{opacity:.55}
+button:hover{background:#acf6d4}output{font:bold clamp(36px,6vw,65px) monospace;overflow-wrap:anywhere;letter-spacing:-.04em}
+small{display:block;color:#469175;font:700 13px monospace;margin-bottom:8px}section:last-of-type small{color:#9ce7c9}
+#terms{font-family:monospace;overflow-wrap:anywhere;margin-top:12px}
+@media(max-width:630px){section{flex-direction:column;align-items:stretch;gap:12px;padding:22px}header{font-size:11px}}
+</style>
+<main>
+<header><span>ПРАКТИКА 04</span><span id="status">ЗАГРУЗКА WASM</span></header>
+<h1>Две суммы</h1>
+<section>
+<div><small>01 / ФОРМУЛА</small><h2>Числа от 1 до n</h2>
+<p>Модуль на C вычисляет n × (n + 1) / 2.</p>
+<label>n <input id="n" type="number" step="1" min="0" max="65535" value="10" required></label></div>
+<output for="n" id="triangle">…</output>
+</section>
+<section>
+<div><small>02 / ЦИКЛ</small><h2>Своя последовательность</h2>
+<p>Вводите целые числа по одному. Ноль завершает ввод и показывает сумму.</p>
+<button type="button" disabled id="start">Начать ввод</button>
+<div id="terms" aria-live="polite"></div></div>
+<output id="result">—</output>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const bytes=Uint8Array.from(atob("AGFzbQEAAAABEQRgAAF/YAF/AGABfwF/YAAAAhoCA2VudgZwcm9tcHQAAANlbnYFYWxlcnQAAQMDAgIDBQMBAAIGCAF/AUGAiAQLBxgDBm1lbW9yeQIAAVMAAgdjb2xsZWN0AAMKOgITAQF+IACtIgFCAXwgAX5CAYinCyQBAn9BACEAA0AQgICAgAAiASAAaiEAIAENAAsgABCBgICAAAsATgRuYW1lAAoJc3Vtcy53YXNtAScEAAtyZWFkX251bWJlcgELc2hvd19udW1iZXICAVMDB2NvbGxlY3QHEgEAD19fc3RhY2tfcG9pbnRlcgA0CXByb2R1Y2VycwEMcHJvY2Vzc2VkLWJ5AQxEZWJpYW4gY2xhbmcNMTkuMS43ICgzK2IxKQBJD3RhcmdldF9mZWF0dXJlcwQrCm11bHRpdmFsdWUrD211dGFibGUtZ2xvYmFscysPcmVmZXJlbmNlLXR5cGVzKwhzaWduLWV4dA=="),c=>c.charCodeAt(0));
+let terms=[];
+const env={
+  prompt(){
+    while(true){
+      const raw=window.prompt("Целое число от −2147483648 до 2147483647. Ноль завершает ввод.");
+      if(raw===null) return 0;
+      const x=Number(raw);
+      if(/^[+-]?\d+$/.test(raw.trim()) && x>=-2147483648 && x<=2147483647){
+        if(x!==0) terms.push(x);
+        return x;
+      }
+    }
+  },
+  alert(sum){
+    $("result").textContent=sum;
+    $("terms").textContent=terms.join(" + ") || "0";
+    window.alert("Сумма = "+sum);
+  }
+};
+WebAssembly.instantiate(bytes,{env}).then(({instance:wasmInstance})=>{
+  console.log(wasmInstance.exports.S(10));
+  $("status").textContent="● WASM ГОТОВ";
+  const update=()=>{$("triangle").textContent=$("n").validity.valid ?
+    wasmInstance.exports.S($("n").valueAsNumber) : "—";};
+  $("n").oninput=update;
+  update();
+  $("start").disabled=false;
+  $("start").onclick=()=>{terms=[];wasmInstance.exports.collect();};
+}).catch(()=>{$("status").textContent="ОШИБКА ЗАГРУЗКИ WASM";});
+</script>
+</html>
