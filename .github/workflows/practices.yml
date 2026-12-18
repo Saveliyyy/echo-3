@@ -36,7 +36,23 @@ jobs:
       - name: Install development headers and checkers
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsdl2-dev liblua5.4-dev lua5.4 cppcheck clang valgrind default-jdk-headless lld nodejs xvfb python3-tk
+          sudo apt-get install -y libsdl2-dev liblua5.4-dev lua5.4 cppcheck clang valgrind default-jdk-headless lld nodejs xvfb xauth python3-tk python3-venv
       - name: Run C and SDL checks
         working-directory: practices/01-portability
         run: make check analyze memcheck
+      - name: Exercise Lua, SDL2, Python ctypes and JNI
+        working-directory: practices/02-lua
+        run: make -j2 check
+      - name: Exercise interpreters and Tk
+        working-directory: practices/03-languages
+        run: |
+          python3 check.py
+          xvfb-run -a /usr/bin/python3 lisp.py examples/stars.lisp --tk --smoke
+      - name: Compare three machines and run WebAssembly
+        working-directory: practices/04-machines
+        run: |
+          make check
+          python3 -m venv build/venv
+          build/venv/bin/python -m pip install playwright==1.62.0
+          build/venv/bin/python -m playwright install --with-deps chromium
+          build/venv/bin/python browser_test.py
