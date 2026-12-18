@@ -52,6 +52,8 @@ class CPU:
             self.r[b] = mem[self.r[c]]
         elif op.name == "store":
             mem[b+self.r[c]] = self.r[rest[0]]
+        elif op.name == "abs":
+            mem[self.r[b]] = abs(self.r[c])
         else:
             raise ValueError(op.name)
 

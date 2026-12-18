@@ -35,3 +35,9 @@ class Register(unittest.TestCase):
         values = {int(c.get("address")): int(c.get("value")) for c in cells}
         self.assertEqual(list(values.values()), [21,34,55] + [0]*5 + [21,34,55])
         self.assertEqual(memory[0], binary[0])
+
+    def test_abs(self):
+        from interpreter import execute
+        from codec import assemble
+        raw = b"".join(assemble(reg, parse(reg, (HERE/"abs.asm").read_text())))
+        self.assertEqual(execute(reg, raw)[1032], 43)
