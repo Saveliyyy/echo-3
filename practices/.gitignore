@@ -1,0 +1,10 @@
+build/
+*.pyc
+*.plist
+*.class
+*.exe
+*.dll
+*.dylib
+*.so
+*.bin
+*.bmp
