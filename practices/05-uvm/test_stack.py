@@ -35,3 +35,11 @@ class Stack(unittest.TestCase):
         self.assertEqual([memory[i] for i in range(192,195)], [11,22,33])
         with self.assertRaisesRegex(ValueError, "store requires"):
             execute(stack, bytes([38]))
+
+    def test_power(self):
+        from interpreter import execute
+        from codec import assemble
+        raw = b"".join(assemble(stack, parse(stack, (HERE/"pow.json").read_text())))
+        self.assertEqual(execute(stack, raw)[200], 81)
+        with self.assertRaisesRegex(ValueError, "pow requires"):
+            execute(stack, bytes.fromhex("3d2d0200"))

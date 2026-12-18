@@ -45,6 +45,15 @@ class CPU:
                 raise ValueError("store requires address and value")
             value = s.pop()
             mem[s.pop()] = value
+        elif op.name == "pow":
+            if len(s) < 3:
+                raise ValueError("pow requires destination, source and base")
+            b, c = op.values
+            base, src, dest = s.pop(), s.pop(), s.pop()
+            exponent = mem[src+c]
+            if exponent < 0 or (abs(base) > 1 and base.bit_length()*exponent > 12000):
+                raise ValueError("power exceeds the integer VM budget")
+            mem[dest+b] = pow(base, exponent)
         else:
             raise ValueError(op.name)
 
