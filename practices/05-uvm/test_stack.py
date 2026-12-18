@@ -16,3 +16,12 @@ class Stack(unittest.TestCase):
         for bad in ['[["push",true]]', '[["pow",1]]', '{}', '[1]', '[["store",0]]']:
             with self.assertRaises(ValueError):
                 parse(stack, bad)
+
+    def test_bytes(self):
+        from codec import assemble, decode
+        raw = b"".join(assemble(stack, self.code))
+        self.assertEqual(raw, bytes.fromhex("9809 6e4d000000 26 3d2d0200"))
+        self.assertEqual([decode(stack, raw, i)[0] for i in [0,2,7,8]], self.code)
+        for bad in ['[["push",256]]', '[["pow",1,2048]]', '[["read",-1]]']:
+            with self.assertRaises(ValueError):
+                assemble(stack, parse(stack, bad))

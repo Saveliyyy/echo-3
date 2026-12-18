@@ -46,3 +46,5 @@ python3 interpreter.py reg copy.bin copy.xml 1024 1034
 ~~~sh
 python3 assembler.py stack examples/stack/spec.json stack.bin --test --ir
 ~~~
+
+Размеры инструкций — 2, 5, 1 и 4 байта. У push беззнаковая 8-битная константа. У read адрес 31 бит. У pow два беззнаковых смещения по 11 бит. Четыре примера из спецификации занимают 12 байтов.
