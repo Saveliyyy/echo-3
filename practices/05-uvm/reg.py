@@ -1,6 +1,7 @@
 """Variant 1. Register machine with a textual assembler."""
 import re
 from isa import instruction
+from codec import Layout
 
 SPEC = {"ldi": (26, 2), "read": (46, 2), "store": (49, 3), "abs": (59, 2)}
 SYNTAX = {"ldi": "ri", "read": "rr", "store": "irr", "abs": "rr"}
@@ -27,3 +28,12 @@ def parse(source):
             yield instruction(SPEC, name, values)
         except ValueError as exc:
             raise ValueError(f"line {line}: {exc}") from exc
+
+
+OP_MASK = 0x3f
+LAYOUT = {
+    "ldi": Layout(6, (6, 7, 27), signed=2),
+    "read": Layout(6, (6, 7, 7)),
+    "store": Layout(6, (6, 15, 7, 7)),
+    "abs": Layout(6, (6, 7, 7)),
+}
