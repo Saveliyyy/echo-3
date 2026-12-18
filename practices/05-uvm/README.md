@@ -97,3 +97,13 @@ python3 -m unittest discover -v
 ~~~
 
 Замените v1 на v2 или v3 для других входных данных. Проверочные файлы spec показывают кодировку отдельных команд. Для выполнения выбирайте copy, abs, pow, sgn или векторные программы. В комплекте нет искусственных команд ввода данных. Начальные значения записываются инструкциями соответствующей УВМ.
+
+## История по этапам
+
+| Машина | Этап 1 | Этап 2 | Этап 3 | Этап 4 | Этап 5 |
+|---|---|---|---|---|---|
+| Регистры | [Разбор](https://github.com/Saveliyyy/echo-3/commit/396a350404a018a8f5c854ccd62622f9c2b7c78a) | [Байты](https://github.com/Saveliyyy/echo-3/commit/0ba2beb901d97fb399af833432ecbd74e49567a4) | [Память](https://github.com/Saveliyyy/echo-3/commit/071dc9ac99a768229d4b232b7d7e9308fcf06a1e) | [АЛУ](https://github.com/Saveliyyy/echo-3/commit/3d574f5b5d866ff17759899c05952d3a7ba5b280) | [Векторы](https://github.com/Saveliyyy/echo-3/commit/309d693fee4bb0dc2d911c590f3940c934530d29) |
+| Стек | [Разбор](https://github.com/Saveliyyy/echo-3/commit/30489bca69a85853c78b2ea936eb589fcd32ce12) | [Байты](https://github.com/Saveliyyy/echo-3/commit/3cc297a1da0f5fc531a098da86892c8c4122f9d8) | [Память](https://github.com/Saveliyyy/echo-3/commit/733d2b636ce57032bbddbd065cf8ef9402d3b47a) | [АЛУ](https://github.com/Saveliyyy/echo-3/commit/62ba829719efaf004e151d9d6f97618444c29fcc) | [Векторы](https://github.com/Saveliyyy/echo-3/commit/5897a9a045cf8b95b7a9f85994e0402a143dc1ce) |
+| Аккумулятор | [Разбор](https://github.com/Saveliyyy/echo-3/commit/b385d9d454eadb6789ec1c771e95f1cbea5da45b) | [Байты](https://github.com/Saveliyyy/echo-3/commit/c4daeb3645125cc70ff3d0b605698a3efbb06e94) | [Память](https://github.com/Saveliyyy/echo-3/commit/e1710759eef0b45ea8425592e221460abe204e1f) | [АЛУ](https://github.com/Saveliyyy/echo-3/commit/8c39e9e82c72f2e5aaad41090249b49d6b5b74b8) | [Векторы](https://github.com/Saveliyyy/echo-3/commit/d581a32f85340f1ab785cb20f26b083e80569776) |
+
+[Сквозные тесты](test_cli.py) вызывают обе консольные программы в отдельных процессах, сверяют девять дампов и проверяют 1 200 пар «кодирование → декодирование». Отдельный пример меняет операнд ещё не выполненной команды через store и подтверждает общую память команд и данных.
