@@ -1,0 +1,42 @@
+name: Practice checks
+on:
+  push:
+    paths: ['practices/**', '.github/workflows/practices.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-gallery:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-SDL2 mingw-w64-ucrt-x86_64-pkgconf
+      - name: Draw all scenes and check the square on Windows
+        shell: msys2 {0}
+        working-directory: practices/01-portability
+        run: |
+          make CC=gcc build/gallery
+          SDL_VIDEODRIVER=dummy ./build/gallery.exe --smoke
+          test -s build/scene1.bmp
+      - shell: pwsh
+        working-directory: practices/01-portability
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $bmp = [System.Drawing.Bitmap]::new((Resolve-Path build/scene1.bmp).Path)
+          try {
+            if ($bmp.GetPixel(0,0).R -ne 255 -or $bmp.GetPixel(400,240).R -ne 0) { throw 'Wrong pixels' }
+          } finally { $bmp.Dispose() }
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install development headers and checkers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev liblua5.4-dev lua5.4 cppcheck clang valgrind default-jdk-headless lld nodejs xvfb python3-tk
+      - name: Run C and SDL checks
+        working-directory: practices/01-portability
+        run: make check analyze memcheck
