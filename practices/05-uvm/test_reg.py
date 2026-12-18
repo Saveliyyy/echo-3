@@ -41,3 +41,15 @@ class Register(unittest.TestCase):
         from codec import assemble
         raw = b"".join(assemble(reg, parse(reg, (HERE/"abs.asm").read_text())))
         self.assertEqual(execute(reg, raw)[1032], 43)
+
+    def test_vectors(self):
+        from codec import assemble
+        from interpreter import execute, dump
+        from generate_reg import VECTORS, generate
+        for i, vector in enumerate(VECTORS, 1):
+            source = (HERE / f"v{i}.asm").read_text()
+            self.assertEqual(source, generate(vector))
+            raw = b"".join(assemble(reg, parse(reg, source)))
+            mem = execute(reg, raw)
+            self.assertEqual([mem[a] for a in range(1024,1040)], vector + list(map(abs, vector)))
+            self.assertEqual(dump(reg, mem, 1024, 1039), (HERE/f"v{i}.xml").read_text())

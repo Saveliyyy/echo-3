@@ -1,0 +1,18 @@
+<memory>
+  <cell address="1024" value="0" />
+  <cell address="1025" value="1" />
+  <cell address="1026" value="2" />
+  <cell address="1027" value="3" />
+  <cell address="1028" value="4" />
+  <cell address="1029" value="5" />
+  <cell address="1030" value="6" />
+  <cell address="1031" value="7" />
+  <cell address="1032" value="0" />
+  <cell address="1033" value="1" />
+  <cell address="1034" value="2" />
+  <cell address="1035" value="3" />
+  <cell address="1036" value="4" />
+  <cell address="1037" value="5" />
+  <cell address="1038" value="6" />
+  <cell address="1039" value="7" />
+</memory>
