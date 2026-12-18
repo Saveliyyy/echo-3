@@ -53,16 +53,18 @@ int main(int argc, char **argv) {
     const char *path = optind < argc ? argv[optind] : ".";
     DIR *dir = opendir(path);
     if (!dir) { perror(path); return 1; }
+    const int fd = dirfd(dir);
+    if (fd < 0) { perror(path); closedir(dir); return 1; }
     int failed = 0;
     for (;;) {
         errno = 0;
-        struct dirent *entry = readdir(dir);
+        const struct dirent *entry = readdir(dir);
         if (!entry) {
             if (errno) { perror(path); failed = 1; }
             break;
         }
         if (!visible(entry)) continue;
-        if (full && details(dirfd(dir), entry->d_name)) { failed = 1; continue; }
+        if (full && details(fd, entry->d_name)) { failed = 1; continue; }
         puts(entry->d_name);
     }
     return closedir(dir) != 0 || failed;
