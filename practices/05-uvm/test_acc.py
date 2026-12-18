@@ -25,3 +25,13 @@ class Accumulator(unittest.TestCase):
         for bad in ["store,-1", "read,2048", "ldi,-1073741825"]:
             with self.assertRaises(ValueError):
                 assemble(acc, parse(acc, bad))
+
+    def test_copy(self):
+        from interpreter import execute, dump
+        from codec import assemble
+        import json
+        raw = b"".join(assemble(acc, parse(acc, (HERE/"copy.csv").read_text())))
+        memory = execute(acc, raw)
+        data = json.loads(dump(acc, memory, 1024, 1034))
+        self.assertEqual([c["address"] for c in data], list(range(1024, 1035)))
+        self.assertEqual([c["value"] for c in data], [23,-17,5] + [0]*5 + [23,-17,5])

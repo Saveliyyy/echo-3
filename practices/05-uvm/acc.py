@@ -1,6 +1,7 @@
 """Variant 3. CSV assembly for a single accumulator."""
 import csv
 import io
+import json
 from isa import instruction
 from codec import Layout
 
@@ -28,3 +29,23 @@ LAYOUT = {
     "store": Layout(5, (8, 31)),
     "sgn": Layout(5, (8, 31)),
 }
+
+
+class CPU:
+    def __init__(self):
+        self.acc = 0
+
+    def step(self, op, mem):
+        b, = op.values
+        if op.name == "ldi":
+            self.acc = b
+        elif op.name == "read":
+            self.acc = mem[self.acc+b]
+        elif op.name == "store":
+            mem[b] = self.acc
+        else:
+            raise ValueError(op.name)
+
+
+def serialize(rows):
+    return json.dumps([{"address": a, "value": v} for a, v in rows], indent=2) + "\n"

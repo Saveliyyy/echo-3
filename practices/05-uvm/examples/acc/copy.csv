@@ -1,0 +1,15 @@
+ldi,23
+store,1024
+ldi,-17
+store,1025
+ldi,5
+store,1026
+ldi,1024
+read,0
+store,1032
+ldi,1024
+read,1
+store,1033
+ldi,1024
+read,2
+store,1034
