@@ -48,3 +48,10 @@ python3 assembler.py stack examples/stack/spec.json stack.bin --test --ir
 ~~~
 
 Размеры инструкций — 2, 5, 1 и 4 байта. У push беззнаковая 8-битная константа. У read адрес 31 бит. У pow два беззнаковых смещения по 11 бит. Четыре примера из спецификации занимают 12 байтов.
+
+~~~sh
+python3 assembler.py stack examples/stack/copy.json copy.bin
+python3 interpreter.py stack copy.bin copy.csv 192 202
+~~~
+
+CSV содержит заголовок address,value. Источник 192…194 и копия 200…202 содержат 11, 22, 33.

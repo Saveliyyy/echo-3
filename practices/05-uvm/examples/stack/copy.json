@@ -1,0 +1,8 @@
+[
+  ["push",192], ["push",11], ["store"],
+  ["push",193], ["push",22], ["store"],
+  ["push",194], ["push",33], ["store"],
+  ["push",200], ["read",192], ["store"],
+  ["push",201], ["read",193], ["store"],
+  ["push",202], ["read",194], ["store"]
+]

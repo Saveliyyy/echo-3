@@ -25,3 +25,13 @@ class Stack(unittest.TestCase):
         for bad in ['[["push",256]]', '[["pow",1,2048]]', '[["read",-1]]']:
             with self.assertRaises(ValueError):
                 assemble(stack, parse(stack, bad))
+
+    def test_copy(self):
+        from interpreter import execute, dump
+        from codec import assemble
+        binary = b"".join(assemble(stack, parse(stack, (HERE/"copy.json").read_text())))
+        memory = execute(stack, binary)
+        self.assertEqual(dump(stack, memory, 200, 202), "address,value\n200,11\n201,22\n202,33\n")
+        self.assertEqual([memory[i] for i in range(192,195)], [11,22,33])
+        with self.assertRaisesRegex(ValueError, "store requires"):
+            execute(stack, bytes([38]))
