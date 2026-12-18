@@ -15,11 +15,9 @@ def main():
     try:
         machine = model(args.model)
         code = parse(machine, args.source.read_text(encoding="utf-8-sig"))
-        if args.ir or not hasattr(machine, 'LAYOUT'):
+        if args.ir:
             for op in code:
                 print(op)
-        if not hasattr(machine, "LAYOUT"):
-            return
         chunks = assemble(machine, code)
         binary = b"".join(chunks)
         if args.source.resolve() == args.output.resolve():
